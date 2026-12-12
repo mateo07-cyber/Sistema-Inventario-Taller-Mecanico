@@ -8,12 +8,25 @@ using SistemaInventarioTallerMecanico.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configuración de controladores
 builder.Services.AddControllers();
 
+// Configuración CORS para permitir la conexión con React
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactPolicy", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+// Configuración de Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Conexión con la base de datos
+// Conexión con la base de datos SQL Server
 builder.Services.AddDbContext<TallerMecanicoContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -28,13 +41,17 @@ builder.Services.AddScoped<IProveedorRepository, ProveedorRepository>();
 
 var app = builder.Build();
 
+// Configuración de Swagger
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+// Configuración del middleware
 app.UseHttpsRedirection();
+
+app.UseCors("ReactPolicy");
 
 app.UseAuthorization();
 
