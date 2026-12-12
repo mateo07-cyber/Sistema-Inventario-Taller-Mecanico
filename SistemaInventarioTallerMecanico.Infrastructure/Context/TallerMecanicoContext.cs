@@ -1,6 +1,4 @@
-﻿
-using System.Reflection.Emit;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SistemaInventarioTallerMecanico.Domain.Entities;
 
 namespace SistemaInventarioTallerMecanico.Infrastructure.Context
@@ -17,6 +15,8 @@ namespace SistemaInventarioTallerMecanico.Infrastructure.Context
 
         public DbSet<Proveedor> Proveedores { get; set; }
 
+        public DbSet<MovimientoInventario> MovimientosInventario { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -29,6 +29,11 @@ namespace SistemaInventarioTallerMecanico.Infrastructure.Context
             modelBuilder.Entity<Producto>()
                 .Property(p => p.Precio)
                 .HasPrecision(18, 2);
+
+            modelBuilder.Entity<MovimientoInventario>()
+                .HasOne(m => m.Producto)
+                .WithMany()
+                .HasForeignKey(m => m.ProductoId);
         }
     }
 }

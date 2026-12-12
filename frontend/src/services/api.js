@@ -1,3 +1,4 @@
+
 const API_URL = '/api'
 
 export const api = {
@@ -65,5 +66,27 @@ export const api = {
             method: 'DELETE'
         })
         if (!respuesta.ok) throw new Error('No se pudo eliminar el proveedor.')
+    },
+
+    // MOVIMIENTOS
+    async obtenerMovimientos() {
+        const respuesta = await fetch(`${API_URL}/Movimientos`)
+        if (!respuesta.ok) throw new Error('No se pudieron cargar los movimientos.')
+        return await respuesta.json()
+    },
+
+    async crearMovimiento(movimiento) {
+        const respuesta = await fetch(`${API_URL}/Movimientos`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(movimiento)
+        })
+
+        if (!respuesta.ok) {
+            const error = await respuesta.text()
+            throw new Error(error || 'No se pudo registrar el movimiento.')
+        }
+
+        return await respuesta.json()
     }
 }

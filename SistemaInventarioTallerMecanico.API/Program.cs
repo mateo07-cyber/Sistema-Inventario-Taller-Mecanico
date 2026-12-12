@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using SistemaInventarioTallerMecanico.Application.Contract;
 using SistemaInventarioTallerMecanico.Application.Services;
@@ -11,7 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Configuración de controladores
 builder.Services.AddControllers();
 
-// Configuración CORS para permitir la conexión con React
+// Configuración CORS para React
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactPolicy", policy =>
@@ -26,18 +25,20 @@ builder.Services.AddCors(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Conexión con la base de datos SQL Server
+// Conexión con SQL Server
 builder.Services.AddDbContext<TallerMecanicoContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Registro de los servicios de aplicación
+// Registro de servicios de aplicación
 builder.Services.AddScoped<IProductoService, ProductoService>();
 builder.Services.AddScoped<IProveedorService, ProveedorService>();
+builder.Services.AddScoped<IMovimientoInventarioService, MovimientoInventarioService>();
 
-// Registro de los repositorios
+// Registro de repositorios
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 builder.Services.AddScoped<IProveedorRepository, ProveedorRepository>();
+builder.Services.AddScoped<IMovimientoInventarioRepository, MovimientoInventarioRepository>();
 
 var app = builder.Build();
 

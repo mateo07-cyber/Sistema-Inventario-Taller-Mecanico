@@ -7,6 +7,7 @@ function App() {
     const [pagina, setPagina] = useState('Inicio')
     const [productos, setProductos] = useState([])
     const [proveedores, setProveedores] = useState([])
+    const [movimientos, setMovimientos] = useState([])
     const [cargando, setCargando] = useState(false)
     const [error, setError] = useState('')
     const [mensaje, setMensaje] = useState('')
@@ -26,8 +27,16 @@ function App() {
         correo: ''
     }
 
+    const formularioMovimientoInicial = {
+        productoId: '',
+        tipo: 'Entrada',
+        cantidad: '',
+        observacion: ''
+    }
+
     const [formularioProducto, setFormularioProducto] = useState(formularioProductoInicial)
     const [formularioProveedor, setFormularioProveedor] = useState(formularioProveedorInicial)
+    const [formularioMovimiento, setFormularioMovimiento] = useState(formularioMovimientoInicial)
 
     const menu = [
         { nombre: 'Inicio', icono: '⌂' },
@@ -55,6 +64,15 @@ function App() {
         }
     }
 
+    async function cargarMovimientos() {
+        try {
+            const lista = await api.obtenerMovimientos()
+            setMovimientos(lista)
+        } catch (e) {
+            setError(e.message)
+        }
+    }
+
     useEffect(() => {
         cargarDatos()
     }, [])
@@ -65,6 +83,11 @@ function App() {
         setEditando(null)
         setMensaje('')
         setError('')
+
+        if (nombre === 'Movimientos') {
+            cargarMovimientos()
+            cargarDatos()
+        }
     }
 
     function cambiarCampoProducto(e) {
@@ -77,6 +100,13 @@ function App() {
     function cambiarCampoProveedor(e) {
         setFormularioProveedor({
             ...formularioProveedor,
+            [e.target.name]: e.target.value
+        })
+    }
+
+    function cambiarCampoMovimiento(e) {
+        setFormularioMovimiento({
+            ...formularioMovimiento,
             [e.target.name]: e.target.value
         })
     }
@@ -221,6 +251,51 @@ function App() {
         } catch (e) {
             setError(e.message)
         }
+    }
+
+    // MOVIMIENTOS
+
+    async function guardarMovimiento(e) {
+        e.preventDefault()
+        setError('')
+        setMensaje('')
+
+        const movimiento = {
+            productoId: Number(formularioMovimiento.productoId),
+            tipo: formularioMovimiento.tipo,
+            cantidad: Number(formularioMovimiento.cantidad),
+            observacion: formularioMovimiento.observacion.trim()
+        }
+
+        if (!movimiento.productoId || movimiento.cantidad <= 0) {
+            setError('Selecciona un producto e indica una cantidad mayor que cero.')
+            return
+        }
+
+        try {
+            await api.crearMovimiento(movimiento)
+
+            setMensaje(
+                movimiento.tipo === 'Entrada'
+                    ? 'Entrada registrada. El inventario fue actualizado.'
+                    : 'Salida registrada. El inventario fue actualizado.'
+            )
+
+            setFormularioMovimiento(formularioMovimientoInicial)
+            setMostrarFormulario(false)
+
+            await cargarDatos()
+            await cargarMovimientos()
+        } catch (e) {
+            setError(e.message)
+        }
+    }
+
+    function nuevoMovimiento() {
+        setFormularioMovimiento(formularioMovimientoInicial)
+        setMostrarFormulario(true)
+        setError('')
+        setMensaje('')
     }
 
     const totalUnidades = productos.reduce(
@@ -538,8 +613,116 @@ function App() {
 
                 {pagina === 'Movimientos' && (
                     <section className="content-card module-card">
-                        <h2>Movimientos de inventario</h2>
-                        <p>Este módulo requiere conectar el servicio de movimientos de tu API.</p>
+                        <div className="card-heading">
+                            <div>
+                                <h2>Movimientos de inventario</h2>
+                                <p>Registra entradas y salidas y consulta el historial.</p>
+                            </div>
+                            <button onClick={nuevoMovimiento}>+ Nuevo movimiento</button>
+                        </div>
+
+                        {mostrarFormulario && (
+                            <form onSubmit={guardarMovimiento} className="product-form">
+                                <h3>Registrar movimiento</h3>
+
+                                <label>Producto</label>
+                                <select
+                                    name="productoId"
+                                    value={formularioMovimiento.productoId}
+                                    onChange={cambiarCampoMovimiento}
+                                    required
+                                >
+                                    <option value="">Seleccionar producto</option>
+                                    {productos.map(producto => (
+                                        <option key={producto.id} value={producto.id}>
+                                            {producto.nombre} - Existencia: {producto.cantidad}
+                                        </option>
+                                    ))}
+                                </select>
+
+                                <label>Tipo de movimiento</label>
+                                <select
+                                    name="tipo"
+                                    value={formularioMovimiento.tipo}
+                                    onChange={cambiarCampoMovimiento}
+                                    required
+                                >
+                                    <option value="Entrada">Entrada</option>
+                                    <option value="Salida">Salida</option>
+                                </select>
+
+                                <label>Cantidad</label>
+                                <input
+                                    name="cantidad"
+                                    type="number"
+                                    min="1"
+                                    step="1"
+                                    value={formularioMovimiento.cantidad}
+                                    onChange={cambiarCampoMovimiento}
+                                    required
+                                />
+
+                                <label>Observación</label>
+                                <textarea
+                                    name="observacion"
+                                    value={formularioMovimiento.observacion}
+                                    onChange={cambiarCampoMovimiento}
+                                    placeholder="Descripción del movimiento (opcional)"
+                                />
+
+                                <div className="form-actions">
+                                    <button type="submit">Registrar movimiento</button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setMostrarFormulario(false)}
+                                    >
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+
+                        <div className="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Producto</th>
+                                        <th>Tipo</th>
+                                        <th>Cantidad</th>
+                                        <th>Fecha</th>
+                                        <th>Observación</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {movimientos.map(movimiento => (
+                                        <tr key={movimiento.id}>
+                                            <td>{movimiento.id}</td>
+                                            <td>{movimiento.nombreProducto || movimiento.productoId}</td>
+                                            <td>
+                                                <span style={{
+                                                    color: movimiento.tipo === 'Entrada' ? '#15803d' : '#dc2626',
+                                                    fontWeight: 'bold'
+                                                }}>
+                                                    {movimiento.tipo}
+                                                </span>
+                                            </td>
+                                            <td>{movimiento.cantidad}</td>
+                                            <td>
+                                                {movimiento.fecha
+                                                    ? new Date(movimiento.fecha).toLocaleString('es-DO')
+                                                    : 'Sin fecha'}
+                                            </td>
+                                            <td>{movimiento.observacion || '—'}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+
+                            {movimientos.length === 0 && (
+                                <p>No hay movimientos registrados todavía.</p>
+                            )}
+                        </div>
                     </section>
                 )}
 
