@@ -1,4 +1,4 @@
-name: Build .NET
+name: Build .NET and React
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
       - develop
 
 jobs:
-  build:
+  build-dotnet:
     runs-on: ubuntu-latest
     steps:
       - name: Descargar codigo
@@ -22,3 +22,21 @@ jobs:
         run: dotnet restore SistemaInventarioTallerMecanico.API.slnx
       - name: Compilar solucion
         run: dotnet build SistemaInventarioTallerMecanico.API.slnx --configuration Release --no-restore
+
+  build-react:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependencias
+        working-directory: frontend
+        run: npm ci
+      - name: Compilar frontend
+        working-directory: frontend
+        run: npm run build
