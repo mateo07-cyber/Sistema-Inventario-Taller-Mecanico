@@ -1,113 +1,100 @@
-# Guion de presentación del proyecto final
+# Guion de presentación — TallerPro
 ## Sistema de Control de Inventario para Taller Mecánico
 
-**Duración sugerida:** 5 a 8 minutos
+**Duración sugerida:** 5 a 8 minutos  
+**Autor:** Leandro Pascual Mateo — ITLA
 
 ## Diapositiva 1. Portada
+**Sistema de Control de Inventario para Taller Mecánico (TallerPro)**
 
-**Sistema de Control de Inventario para Taller Mecánico**
+Tecnologías: C#, ASP.NET Core Web API, .NET 10, SQL Server, Entity Framework Core y React.
 
-Proyecto final de Desarrollo de Software  
-Autor: Leandro Pascual Mateo  
-Tecnologías: C#, ASP.NET Core, SQL Server, Entity Framework Core y React.
-
-**Qué explicar:**  
-“Este proyecto consiste en desarrollar un sistema para ayudar a un taller mecánico a llevar el control de sus repuestos, productos y proveedores.”
+**Qué decir:**  
+“Este proyecto consiste en una aplicación para ayudar a un taller mecánico a organizar sus repuestos, proveedores y movimientos de inventario.”
 
 ## Diapositiva 2. Problema y solución
+**Problema:** llevar el inventario manualmente puede provocar errores en las cantidades, pérdida de información y dificultad para saber qué piezas están disponibles.
 
-**Problema:** en algunos talleres el inventario se lleva manualmente, lo que puede provocar errores en las cantidades, pérdida de información y dificultad para saber qué piezas están disponibles.
+**Solución:** TallerPro centraliza productos y proveedores, muestra existencias y registra entradas y salidas.
 
-**Solución:** una aplicación que centraliza los productos y proveedores, permite consultar existencias y facilita las operaciones del inventario.
-
-**Qué explicar:**  
-“La idea es que el taller tenga la información organizada en un solo lugar y pueda consultar rápidamente qué productos tiene disponibles.”
+**Qué decir:**  
+“La idea es que el taller tenga la información organizada y pueda saber qué piezas tiene disponibles sin depender de apuntes manuales.”
 
 ## Diapositiva 3. Funcionalidades
-
-- Registrar, consultar, editar y eliminar productos.
-- Registrar y administrar proveedores.
-- Relacionar productos con sus proveedores.
+- Crear, consultar, editar y eliminar productos.
+- Administrar proveedores.
+- Asociar productos con proveedores.
 - Consultar cantidades y precios.
-- Registrar entradas y salidas de inventario como parte de la ampliación.
+- Registrar entradas y salidas.
+- Actualizar automáticamente las existencias.
+- Consultar el historial de movimientos.
 
-**Qué explicar:**  
-“Las funciones principales permiten administrar los productos y proveedores. También se contempla el control de entradas y salidas para mantener actualizadas las existencias.”
+**Qué decir:**  
+“El sistema registra cada entrada o salida y actualiza la cantidad disponible.”
 
-## Diapositiva 4. Diseño y entidades
-
-**Entidades principales:**
-
+## Diapositiva 4. Entidades y relaciones
 - Producto: nombre, precio, cantidad y proveedor.
 - Proveedor: nombre, teléfono y correo.
-- MovimientoInventario: tipo, cantidad, fecha y observación.
+- MovimientoInventario: producto, tipo, cantidad, fecha y observación.
 
-**Relaciones:**
+Un proveedor puede estar relacionado con varios productos y un producto puede tener varios movimientos.
 
-- Un proveedor puede suministrar varios productos.
-- Un producto puede tener varios movimientos de inventario.
-
-**Qué explicar:**  
-“Antes de programar se identifican las entidades y cómo se relacionan. Esto ayuda a organizar la base de datos y el código.”
+**Qué decir:**  
+“Estas entidades representan la información principal del taller y sus relaciones se reflejan en la base de datos.”
 
 ## Diapositiva 5. Arquitectura distribuida y capas
+- Frontend React: interfaz del usuario.
+- API: recibe solicitudes HTTP.
+- Application: servicios, contratos y DTOs.
+- Domain: entidades y reglas del negocio.
+- Infrastructure: repositorios y Entity Framework Core.
+- SQL Server: almacenamiento de información.
 
-**API:** recibe las solicitudes del frontend.  
-**Application:** contiene los servicios y reglas de los casos de uso.  
-**Domain:** representa las entidades y contratos del negocio.  
-**Infrastructure:** conecta con SQL Server y ejecuta las operaciones de persistencia.  
-**Frontend React:** interfaz independiente que se comunica con la API por HTTP y JSON.
-
-**Qué explicar:**  
-“Separamos el proyecto en capas para que cada parte tenga una responsabilidad. El frontend no accede directamente a la base de datos: se comunica con la API, y la API trabaja con las demás capas.”
+**Qué decir:**  
+“El frontend no se conecta directamente a la base de datos. Envía solicitudes a la API, y la API trabaja con las capas internas para consultar o guardar la información.”
 
 ## Diapositiva 6. Programación orientada a objetos
+- Clases y objetos: Producto, Proveedor y MovimientoInventario.
+- Constructores: inicializan objetos y reciben dependencias.
+- Abstracción: ElementoInventario define un método común.
+- Herencia: ProductoElementoInventario y ProveedorElementoInventario heredan de ElementoInventario.
+- Polimorfismo: cada clase derivada ofrece su propia descripción.
+- Sobrecarga: MovimientoInventarioFactory.Crear() permite crear un movimiento con o sin observación.
 
-- **Clases normales:** Producto y Proveedor representan elementos reales del taller.
-- **Atributos:** guardan datos como nombre, precio, cantidad y teléfono.
-- **Métodos:** realizan operaciones sobre los objetos.
-- **Constructores:** permiten inicializar objetos con sus datos.
-- **Clase abstracta:** una clase base puede definir un método común que las entidades concretas deben implementar.
-- **Herencia:** las clases concretas reutilizan los elementos de la clase base.
-- **Polimorfismo:** cada entidad puede ofrecer su propia implementación del método abstracto.
-- **Sobrecarga:** una operación puede tener varias firmas, por ejemplo registrar un movimiento con o sin observación.
+**Qué decir:**  
+“Estos conceptos permiten organizar y reutilizar el código. Dos tipos de elementos comparten una clase abstracta, pero cada uno genera su propia descripción.”
 
-**Qué explicar:**  
-“Los conceptos de POO ayudan a que el código sea reutilizable y esté mejor organizado. La abstracción permite definir comportamientos comunes y la sobrecarga permite realizar una operación con diferentes parámetros.”
+## Diapositiva 7. Base de datos y flujo
+La información se almacena en SQL Server usando Entity Framework Core.
 
-## Diapositiva 7. Base de datos y funcionamiento
-
-**Tecnologías:** SQL Server y Entity Framework Core.
-
-**Flujo de una operación:**
-
+Flujo:
 1. El usuario realiza una acción en React.
 2. React envía una solicitud HTTP a la API.
-3. El controlador recibe la solicitud y utiliza el servicio.
-4. El servicio aplica las validaciones y llama al repositorio.
-5. Infrastructure utiliza Entity Framework Core para consultar o guardar en SQL Server.
-6. La API devuelve la respuesta al frontend.
+3. El controlador recibe la solicitud.
+4. El servicio valida y ejecuta la operación.
+5. El repositorio guarda o consulta la información.
+6. La API devuelve el resultado a React.
 
-**Qué explicar:**  
-“Así se conectan las distintas partes del sistema. La información queda guardada en la base de datos y el usuario recibe el resultado en la interfaz.”
+**Qué decir:**  
+“Cada capa tiene una responsabilidad y la información queda almacenada en la base de datos.”
 
-## Diapositiva 8. Demostración
+## Diapositiva 8. Demostración en vivo
+1. Consultar proveedores.
+2. Crear un proveedor de prueba.
+3. Crear un producto asociado a ese proveedor.
+4. Editar el producto.
+5. Registrar una entrada y comprobar que aumenta el stock.
+6. Registrar una salida y comprobar que disminuye el stock.
+7. Intentar una salida superior a la existencia y mostrar la validación.
+8. Consultar el historial de movimientos.
 
-Mostrar, cuando estén integradas y probadas, estas operaciones:
-
-1. Crear un proveedor.
-2. Registrar un producto asociado al proveedor.
-3. Consultar la lista de productos.
-4. Modificar la cantidad o el precio.
-5. Eliminar un registro de prueba.
-6. Mostrar la interfaz React consumiendo la API.
-
-**Importante:** presentar únicamente las funciones que estén implementadas y probadas en la versión final.
+Usar registros de prueba y no eliminar datos reales del taller.
 
 ## Diapositiva 9. Conclusión
+“Con este proyecto pude aplicar los conocimientos de programación orientada a objetos, conexión a bases de datos, separación de capas y arquitectura distribuida. También desarrollé una solución para una necesidad real de un taller mecánico, facilitando el control de sus productos, proveedores y existencias.”
 
-“Con este proyecto aplico los conocimientos de programación orientada a objetos, conexión a bases de datos, separación de capas y arquitectura distribuida. Además, se busca resolver una necesidad real de un taller mecánico, facilitando el control de sus productos y proveedores.”
+## Repositorio
+https://github.com/mateo07-cyber/Sistema-Inventario-Taller-Mecanico
 
-## Enlace al repositorio
-
-https://github.com/mateo07-cyber/Sistema-Inventario-Taller-Mecanico/tree/feature/capa-servicio
+## Recomendación
+Antes de grabar o presentar, iniciar SQL Server, ejecutar la API y abrir React. Probar las operaciones con datos de demostración y verificar que el historial muestre las entradas y salidas.

@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using SistemaInventarioTallerMecanico.Application.Contract;
 using SistemaInventarioTallerMecanico.Application.Dtos.Movimiento;
-using SistemaInventarioTallerMecanico.Domain.Entities;
+using SistemaInventarioTallerMecanico.Domain.Factories;
 
 namespace SistemaInventarioTallerMecanico.API.Controllers
 {
@@ -17,7 +17,7 @@ namespace SistemaInventarioTallerMecanico.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ObtenerTodos()
+        public async Task<ActionResult<IEnumerable<MovimientoInventarioDto>>> ObtenerTodos()
         {
             var movimientos = await _service.ObtenerTodosAsync();
 
@@ -35,15 +35,17 @@ namespace SistemaInventarioTallerMecanico.API.Controllers
             return Ok(resultado);
         }
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> ObtenerPorId(int id)
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<MovimientoInventarioDto>> ObtenerPorId(int id)
         {
-            var movimiento = await _service.ObtenerPorIdAsync(id);
+            if (id <= 0)
+                return BadRequest("El identificador debe ser mayor que cero.");
 
-            if (movimiento == null)
+            var movimiento = await _service.ObtenerPorIdAsync(id);
+            if (movimiento is null)
                 return NotFound("Movimiento no encontrado.");
 
-            var resultado = new MovimientoInventarioDto
+            return Ok(new MovimientoInventarioDto
             {
                 Id = movimiento.Id,
                 ProductoId = movimiento.ProductoId,
@@ -52,22 +54,36 @@ namespace SistemaInventarioTallerMecanico.API.Controllers
                 Fecha = movimiento.Fecha,
                 Observacion = movimiento.Observacion,
                 NombreProducto = movimiento.Producto?.Nombre
-            };
-
-            return Ok(resultado);
+            });
         }
 
         [HttpPost]
-        public async Task<IActionResult> Crear(MovimientoInventario movimiento)
+        public async Task<ActionResult<MovimientoInventarioDto>> Crear(
+            [FromBody] CrearMovimientoRequestDto solicitud)
         {
             try
             {
-                var creado = await _service.CrearAsync(movimiento);
+                var movimiento = string.IsNullOrWhiteSpace(solicitud.Observacion)
+                    ? MovimientoInventarioFactory.Crear(
+                        solicitud.ProductoId, solicitud.Tipo, solicitud.Cantidad)
+                    : MovimientoInventarioFactory.Crear(
+                        solicitud.ProductoId, solicitud.Tipo,
+                        solicitud.Cantidad, solicitud.Observacion);
 
-                return CreatedAtAction(
-                    nameof(ObtenerPorId),
-                    new { id = creado.Id },
-                    creado);
+                var creado = await _service.CrearAsync(movimiento);
+                var respuesta = new MovimientoInventarioDto
+                {
+                    Id = creado.Id,
+                    ProductoId = creado.ProductoId,
+                    Tipo = creado.Tipo,
+                    Cantidad = creado.Cantidad,
+                    Fecha = creado.Fecha,
+                    Observacion = creado.Observacion,
+                    NombreProducto = creado.Producto?.Nombre
+                };
+
+                return CreatedAtAction(nameof(ObtenerPorId),
+                    new { id = creado.Id }, respuesta);
             }
             catch (ArgumentException ex)
             {

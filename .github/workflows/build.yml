@@ -3,10 +3,13 @@ name: Build .NET and React
 on:
   push:
     branches:
-      - feature/capa-servicio
+      - develop
+      - main
+      - feature/**
   pull_request:
     branches:
       - develop
+      - main
 
 jobs:
   build-dotnet:
